@@ -188,3 +188,32 @@ public struct TBSCertificate : Codable, DERTagAware {
 }
 ```
 
+# Decoding classes and structs
+
+In general, a Swift class or struct is represented in ASN.1 as a `SEQUENCE` of child elements and ASN1Codable will default to a `SEQUENCE` for any data type it doesn't otherwise recognize.
+
+
+# Keyed vs Unkeyed containers
+
+DER doesn't really have the concept of a dictionary or map; everything is generally either a `SEQUENCE` or `SET`.
+
+In Swift's Codable, you can use the `decoder: Decoder` to either access the data as a keyed structure or unkeyed:
+
+```swift
+public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+}
+```
+
+or 
+```swift
+public init(from decoder: Decoder) throws {
+    let container = try decoder.unkeyedContainer()
+}
+```
+
+In ASN1Codable, you can use either one. The benefit of using the keyed type is that, as described above, the key will be added to the `codingPath` and you can use it to determine DER tags to use and the `codingPath` will be included in an `DecodingError`s that may be thrown, allowing you to debug the structure more easily.
+
+However, it's important to note that, unlike a Dictionary in JSON, for example, **the order that you decode "keys" matters in a DER structure**.
+
+
